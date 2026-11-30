@@ -511,6 +511,9 @@
         btn.disabled = true;
         try {
           const formData = new FormData(form);
+          // Päivämääräkenttä antaa muodon vvvv-kk-pp, sähköpostiin pp/kk/vvvv
+          const paivamaara = formData.get('paivamaara');
+          if (paivamaara) formData.set('paivamaara', paivamaara.split('-').reverse().join('/'));
           await fetch('/', { method: 'POST', body: new URLSearchParams(formData).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
           msg.style.display = 'block';
           msg.style.color = '#fff';
