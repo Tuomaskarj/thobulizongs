@@ -2,6 +2,13 @@
 
 Tämä haara (`vercel`) on sivuston Vercel-versio. `main` ja Netlify toimivat ennallaan siirtoon asti.
 
+## Projektin luonti
+
+1. Vercel → *Add New → Project* → tuo repo `Tuomaskarj/thobulizongs`.
+2. Lisää alla olevat ympäristömuuttujat (Production ja Preview).
+3. Julkaise `vercel`-haara. Esikatseluosoite vaatii Vercel-kirjautumisen. Takaovi tallentaa siihen haaraan, josta julkaisu on tehty.
+4. Varmista AI Gatewayn krediitit ja aseta projektille kulukatto (esim. 2 $/kk).
+
 ## Ympäristömuuttujat (Vercel → projekti → Settings → Environment Variables)
 
 | Nimi | Pakollinen | Mitä siihen laitetaan |
