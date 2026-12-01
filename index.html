@@ -226,8 +226,7 @@
       <div class="yhteydenotto-grid">
         <div class="yhteydenotto-form">
           <p style="color:#555;margin-bottom:2rem;">Häät, syntymäpäivät, yritysjuhlat, pubillat — otamme kaiken. Lähetä tarjouspyyntö niin palaamme asiaan pikaisesti.</p>
-          <form class="contact-form" name="tilaa-keikka" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" id="keikka-form">
-            <input type="hidden" name="form-name" value="tilaa-keikka" />
+          <form class="contact-form" name="tilaa-keikka" method="POST" action="/api/keikkapyynto" id="keikka-form">
             <p style="display:none;" aria-hidden="true"><input name="bot-field" tabindex="-1" aria-hidden="true" /></p>
             <div class="form-row">
               <div class="form-group">
@@ -480,27 +479,7 @@
   </script>
 
   <script>
-    // Netlify Identity -widget painaa n. 53 kt eikä sitä tarvita sivun
-    // lukemiseen. Se ladataan vain jos osoitteessa on kutsu- tai
-    // palautuslinkin tunniste, eli kun joku on oikeasti tulossa sisään.
-    (function () {
-      if (!/\b(invite_token|recovery_token|confirmation_token|email_change_token)=/.test(location.hash)) return;
-      const s = document.createElement('script');
-      s.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
-      s.onload = function () {
-        if (!window.netlifyIdentity) return;
-        window.netlifyIdentity.on('init', user => {
-          if (!user) {
-            window.netlifyIdentity.on('login', () => {
-              document.location.href = '/takaovi/';
-            });
-          }
-        });
-      };
-      document.head.appendChild(s);
-    })();
-
-    // Netlify Forms AJAX-lähetys
+    // Keikkapyynnön lähetys
     const form = document.getElementById('keikka-form');
     if (form) {
       form.addEventListener('submit', async function(e) {
@@ -510,11 +489,8 @@
         btn.textContent = 'Lähetetään...';
         btn.disabled = true;
         try {
-          const formData = new FormData(form);
-          // Päivämääräkenttä antaa muodon vvvv-kk-pp, sähköpostiin pp/kk/vvvv
-          const paivamaara = formData.get('paivamaara');
-          if (paivamaara) formData.set('paivamaara', paivamaara.split('-').reverse().join('/'));
-          await fetch('/', { method: 'POST', body: new URLSearchParams(formData).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+          const res = await fetch('/api/keikkapyynto', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))), headers: { 'Content-Type': 'application/json' } });
+          if (!res.ok) throw new Error((await res.json().catch(() => ({}))).virhe);
           msg.style.display = 'block';
           msg.style.color = '#fff';
           msg.textContent = 'Kiitos! Otamme yhteyttä pian.';
@@ -524,7 +500,7 @@
         } catch(e) {
           msg.style.display = 'block';
           msg.style.color = '#f88';
-          msg.textContent = 'Jokin meni pieleen. Kokeile uudelleen.';
+          msg.textContent = e.message && e.name === 'Error' ? e.message : 'Jokin meni pieleen. Kokeile uudelleen.';
           btn.textContent = 'Lähetä tarjouspyyntö';
           btn.disabled = false;
         }

@@ -1,0 +1,49 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+:root { color-scheme: dark; }
+body { background: #111; color: #f2f2f2; font: 16px/1.45 system-ui, sans-serif; height: 100dvh; }
+button, input, textarea { font: inherit; color: inherit; }
+button, .kuvanappi { background: #262626; border: 1px solid #3a3a3a; border-radius: 10px; padding: .6rem .9rem; cursor: pointer; }
+button.paa { background: #f2f2f2; color: #111; border-color: #f2f2f2; font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+input, textarea { background: #1b1b1b; border: 1px solid #3a3a3a; border-radius: 10px; padding: .6rem .8rem; font-size: 16px; }
+:focus-visible, .kuvanappi:focus-within { outline: 2px solid #8ab4ff; outline-offset: 2px; }
+
+#kirjautuminen { height: 100%; display: grid; place-items: center; padding: 1.5rem; }
+#kirjautumislomake { width: min(22rem, 100%); display: grid; gap: .8rem; }
+.virhe { color: #ff9a9a; }
+
+#chat { height: 100%; max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: .6rem;
+  padding: max(.6rem, env(safe-area-inset-top)) .8rem max(.6rem, env(safe-area-inset-bottom)); }
+header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+header h1 { font-size: 1.15rem; }
+header button { font-size: .8rem; padding: .35rem .6rem; }
+#viestit { flex: 1; min-height: 6rem; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; }
+.viesti { max-width: 88%; padding: .6rem .85rem; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.viesti.user { align-self: flex-end; background: #f2f2f2; color: #111; }
+.viesti.assistant { align-self: flex-start; background: #222; }
+.viesti.virhe { align-self: flex-start; background: #3a1d1d; color: #ffd0d0; }
+.viesti.odottaa { color: #aaa; }
+#pikavalinnat { display: flex; gap: .4rem; overflow-x: auto; flex-shrink: 0; }
+#pikavalinnat button { white-space: nowrap; font-size: .85rem; }
+
+#julkaisu { border: 1px solid #5a5a2a; background: #1d1d14; border-radius: 12px; padding: .7rem; display: flex; flex-direction: column; gap: .6rem; max-height: 45dvh; flex-shrink: 0; }
+#muutosotsikko { overflow-y: auto; min-height: 2rem; }
+summary { cursor: pointer; font-weight: 600; }
+.muutos { border-top: 1px solid #3a3a2a; padding: .5rem 0; }
+.muutos h2 { font-size: .95rem; margin-bottom: .25rem; }
+.muutos dl { display: grid; grid-template-columns: minmax(6rem, auto) 1fr; gap: .15rem .6rem; font-size: .9rem; }
+.muutos dt { color: #aaa; }
+.muutos dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.muutos del { color: #999; display: block; }
+.muutos img { max-width: 10rem; max-height: 7rem; border-radius: 6px; display: block; }
+.napit { display: flex; gap: .5rem; justify-content: flex-end; }
+
+#liitteet { display: flex; gap: .4rem; flex-wrap: wrap; }
+#liitteet figure { position: relative; }
+#liitteet img { height: 4rem; width: 4rem; object-fit: cover; border-radius: 8px; display: block; }
+#liitteet button { position: absolute; top: -.35rem; right: -.35rem; padding: 0; width: 1.6rem; height: 1.6rem; border-radius: 50%; line-height: 1; }
+
+#viestilomake { display: flex; gap: .4rem; align-items: flex-end; }
+.kuvanappi input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#viesti { flex: 1; min-width: 0; resize: none; max-height: 8rem; }

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "python3 scripts/build.py && rm -rf public && mkdir public && cp -r *.html *.css nav.js footer.js data.json feed.xml fontit kuvat takaovi public/",
+  "outputDirectory": "public",
+  "functions": {
+    "api/takaovi/chat.js": { "maxDuration": 120 },
+    "api/takaovi/julkaise.js": { "maxDuration": 60 }
+  },
+  "redirects": [
+    { "source": "/admin", "destination": "/", "permanent": false },
+    { "source": "/admin/:polku*", "destination": "/", "permanent": false },
+    { "source": "/takaovi", "destination": "/takaovi/", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/fontit/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/data.json", "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }] },
+    {
+      "source": "/takaovi/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Robots-Tag", "value": "noindex" }
+      ]
+    }
+  ]
+}

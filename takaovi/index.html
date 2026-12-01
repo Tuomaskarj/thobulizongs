@@ -1,24 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="fi">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thö Bulizongs – Hallintapaneeli</title>
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Takaovi" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <title>Thö Bulizongs – Takaovi</title>
+  <link rel="manifest" href="/takaovi/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/takaovi/icon-180.png" />
+  <link rel="icon" href="/takaovi/icon-192.png" />
+  <link rel="stylesheet" href="/takaovi/app.css" />
 </head>
 <body>
-  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
-  <script>
-    // Ohjaa reset/invite-linkit oikeaan paikkaan
-    if (window.netlifyIdentity) {
-      window.netlifyIdentity.on("init", user => {
-        if (!user) {
-          window.netlifyIdentity.on("login", () => {
-            document.location.href = "/takaovi/";
-          });
-        }
-      });
-    }
-  </script>
+  <main id="kirjautuminen" hidden>
+    <form id="kirjautumislomake">
+      <h1>Takaovi</h1>
+      <p>Thö Bulizongsin sivujen päivitys</p>
+      <label for="salasana">Salasana</label>
+      <input id="salasana" type="password" autocomplete="current-password" required />
+      <button type="submit" class="paa">Kirjaudu</button>
+      <p class="virhe" id="kirjautumisvirhe" role="alert"></p>
+    </form>
+  </main>
+
+  <main id="chat" hidden>
+    <header>
+      <h1>Takaovi</h1>
+      <div>
+        <button type="button" id="uusi">Aloita alusta</button>
+        <button type="button" id="ulos">Kirjaudu ulos</button>
+      </div>
+    </header>
+    <div id="viestit" aria-live="polite"></div>
+    <div id="pikavalinnat">
+      <button type="button" data-teksti="Haluan lisätä keikan.">Lisää keikka</button>
+      <button type="button" data-teksti="Haluan kirjoittaa uutisen.">Kirjoita uutinen</button>
+      <button type="button" data-teksti="Haluan vaihtaa tai lisätä kuvan. Neuvo miten.">Lisää kuva</button>
+      <button type="button" data-teksti="Mitä kaikkea voin muuttaa tällä?">Ohje</button>
+    </div>
+    <section id="julkaisu" hidden aria-label="Julkaisua odottavat muutokset">
+      <details id="muutosotsikko" open>
+        <summary></summary>
+        <div id="muutokset"></div>
+      </details>
+      <div class="napit">
+        <button type="button" id="hylkaa">Hylkää</button>
+        <button type="button" id="julkaise" class="paa">Julkaise</button>
+      </div>
+    </section>
+    <div id="liitteet"></div>
+    <form id="viestilomake">
+      <label class="kuvanappi">
+        Kuva
+        <input id="kuva" type="file" accept="image/*" multiple />
+      </label>
+      <textarea id="viesti" rows="1" placeholder="Kirjoita viesti…" aria-label="Viesti"></textarea>
+      <button type="submit" class="paa">Lähetä</button>
+    </form>
+  </main>
+  <script src="/takaovi/app.js" type="module"></script>
 </body>
 </html>

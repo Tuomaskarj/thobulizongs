@@ -1,3 +1,4 @@
 # Netlify generoi nämä julkaisun yhteydessä (scripts/build.py)
 data.json
 feed.xml
+public/
