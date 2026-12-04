@@ -140,14 +140,25 @@ ${kuvaukset()}
 Sivujen tekstit (avain: nykyinen teksti):
 ${[...(sisalto.tekstit?.values() || [])].map((t) => `${t.avain}: ${t.nykyinen || t.oletus}`).join('\n')}
 
-Käytettävissä olevat kuvat: ${[...kuvat].join(', ') || 'ei yhtään'}
-Tässä keskustelussa liitetyt, vielä julkaisemattomat kuvat: ${liitteet.map((n) => `/kuvat/${n}`).join(', ') || 'ei yhtään'}
-
 Nykyinen sisältö:
 ${JSON.stringify(lista)}
 
+@@MUUTTUVA@@
+Käytettävissä olevat kuvat: ${[...kuvat].join(', ') || 'ei yhtään'}
+Tässä keskustelussa liitetyt, vielä julkaisemattomat kuvat: ${liitteet.map((n) => `/kuvat/${n}`).join(', ') || 'ei yhtään'}
+
+
 Julkaisua odottavat ehdotukset:
 ${JSON.stringify(odottavat.map(({ toiminto, kokoelma, id, uusi, kentat, body, kohde, kuva, avain, arvo }) => ({ toiminto, kokoelma, id, uusi, kentat, body, kohde, kuva, avain, arvo })))}`;
+}
+
+// Pysyvä osa (säännöt ja sisältö) välimuistiin; muuttuva osa (ehdotukset, liitteet) jää sen ulkopuolelle,
+// jotta jokainen uusi ehdotus ei mitätöi välimuistia.
+function jaaOhje(system) {
+  const [vakio, muuttuva] = system.split('@@MUUTTUVA@@\n');
+  const lohkot = [{ type: 'text', text: vakio.trimEnd(), cache_control: { type: 'ephemeral' } }];
+  if (muuttuva?.trim()) lohkot.push({ type: 'text', text: muuttuva });
+  return lohkot;
 }
 
 // Merkitsee viimeisen viestin välimuistipisteeksi, jolloin työkalukierrosten toistuva alku ei laskutu täydellä hinnalla.
@@ -166,7 +177,7 @@ async function kysy(token, system, messages) {
   const res = await fetch('https://ai-gateway.vercel.sh/v1/messages', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MALLI(), max_tokens: 8000, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: valimuistiin(messages), tools: TOOLS }),
+    body: JSON.stringify({ model: MALLI(), max_tokens: 8000, system: jaaOhje(system), messages: valimuistiin(messages), tools: TOOLS }),
   });
   if (!res.ok) {
     console.error('AI Gateway', res.status, await res.text());
