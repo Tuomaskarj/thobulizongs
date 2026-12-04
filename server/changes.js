@@ -43,6 +43,11 @@ export function valmistele(muutos, sisalto, snap, kuvat) {
     if (!t) throw new HttpError(400, 'Tuntematon teksti. Valitse teksti listasta.');
     return { toiminto: 'teksti', kokoelma: 'tekstit', id: t.avain, avain: t.avain, arvo: tarkistaTeksti(muutos.arvo ?? ''), uusi: false, kentat: {}, body: '' };
   }
+  if (muutos?.toiminto === 'kumoa') {
+    if (typeof muutos.commit !== 'string' || !/^[0-9a-f]{40}$/.test(muutos.commit)) throw new HttpError(400, 'Tuntematon julkaisu.');
+    const kuvaus = (Array.isArray(muutos.kuvaus) ? muutos.kuvaus : []).slice(0, 8).map((x) => String(x).replace(/[<>]/g, '').slice(0, 120));
+    return { toiminto: 'kumoa', kokoelma: 'kumoa', id: muutos.commit.slice(0, 7), commit: muutos.commit, kuvaus, uusi: false, kentat: {}, body: '' };
+  }
   if (muutos?.toiminto === 'kuvapoisto') {
     const { kohde } = muutos;
     if (typeof kohde !== 'string' || !Object.hasOwn(KUVAKOHTEET, kohde)) throw new HttpError(400, 'Tuntematon kuvan paikka.');
@@ -92,6 +97,9 @@ export function tiedosto(m) {
 
 // Näytettävä kuvaus: mitkä kentät muuttuvat.
 export function esikatselu(m, sisalto) {
+  if (m.toiminto === 'kumoa') {
+    return { otsikko: 'Kumotaan aiempi julkaisu', rivit: (m.kuvaus.length ? m.kuvaus : ['(ei kuvausta)']).map((r) => ({ nimi: 'Palautetaan', ennen: '', jalkeen: r })) };
+  }
   if (m.toiminto === 'kuvapoisto') {
     return { otsikko: `Poistetaan kuva: ${KUVAKOHTEET[m.kohde]}`, rivit: [{ nimi: 'Kuva', ennen: `/kuvat/${m.kohde}.webp`, jalkeen: 'Poistetaan, sivulle jää paikkamerkki' }] };
   }

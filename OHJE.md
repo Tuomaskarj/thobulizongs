@@ -55,3 +55,7 @@ Kaikki sivujen kiinteät tekstit (otsikot, napit, Bändi-sivun historia, jäsent
 ## Kuvat
 
 Asiakkaan lataamat kuvat pienennetään selaimessa JPEG:ksi (siirtoa varten), ja palvelin (`server/kuva.js`, sharp) muuntaa ne WebP:ksi ja rajaa täsmälleen paikkaansa sopiviksi (älykäs rajaus kasvojen/kohteen mukaan): uutisen kansikuva 1600×900, bändikuva 1200×900, keikkakuva 900×1200, jäsenkuvat 800×800. Kokoja muutetaan tiedostossa `server/kuva.js` ja ne vastaavat `styles.css`:n kuvasuhteita.
+
+## Kumoaminen
+
+Asiakas voi kirjoittaa chatille esimerkiksi "palauta aiempi versio" tai "palauta alkutilanne". Chat hakee takaoven viimeisimmät julkaisut (`julkaisuhistoria`), kertoo mitä ne sisälsivät ja ehdottaa sivun palauttamista tilaan, joka oli ennen valittua julkaisua (se ja sitä uudemmat takaoven julkaisut kumoutuvat). Kumoaminen näkyy tarkistuspaneelissa ja julkaistaan Julkaise-napilla kuten muutkin, ja se on oma commit, joten senkin voi kumota. Kumoaminen estetään, jos samoja tiedostoja on muutettu takaoven ulkopuolella (esim. suoraan GitHubissa). Silloin palautus tehdään käsin gitillä. Palautus toimii vain viimeisen 15 julkaisun ajalta.

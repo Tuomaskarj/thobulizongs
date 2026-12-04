@@ -1,6 +1,6 @@
 import { requireSession } from '../../server/auth.js';
 import { HttpError, json, handle, checkOrigin, readJson } from '../../server/http.js';
-import { snapshot, commit } from '../../server/github.js';
+import { snapshot, commit, kumoaSuunnitelma } from '../../server/github.js';
 import { lataaSisalto, sallitutKuvat, valmistele, tiedosto } from '../../server/changes.js';
 import { rajaaWebp, KUVAKOKO, kohteenKoko } from '../../server/kuva.js';
 import { UUSI_KUVA, TEKSTIT_POLKU, kirjoitaTekstit } from '../../server/content.js';
@@ -35,6 +35,15 @@ export const POST = handle(async (request) => {
     if (valmis.toiminto === 'teksti') {
       tekstiMuutokset.push(valmis);
       otsikot.push(`teksti ${valmis.avain}`);
+      continue;
+    }
+    if (valmis.toiminto === 'kumoa') {
+      const suunnitelma = await kumoaSuunnitelma(valmis.commit, snap);
+      for (const f of suunnitelma.tiedostot) {
+        if (tiedostot.has(f.path)) throw new HttpError(400, 'Samaa kohdetta muutetaan kahdesti.');
+        tiedostot.set(f.path, f);
+      }
+      otsikot.push(`kumoa ${valmis.id}`);
       continue;
     }
     if (valmis.toiminto === 'kuvapoisto') {
