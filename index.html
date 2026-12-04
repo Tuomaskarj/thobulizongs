@@ -295,9 +295,10 @@
       return d.toLocaleDateString('fi-FI', { day: 'numeric', month: 'long', year: 'numeric' });
     }
 
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function markdownToHtml(md) {
       if (!md) return '';
-      return md
+      return esc(md)
         .replace(/\\\s*$/gm, '')
         .replace(/^## (.*)/gm, '<h3>$1</h3>')
         .replace(/^# (.*)/gm, '<h3>$1</h3>')
@@ -333,7 +334,7 @@
         // SISÄLTÖ
         if (data.sisalto) {
           const s = data.sisalto;
-          if (s.title) document.getElementById('about-title').innerHTML = s.title;
+          if (s.title) document.getElementById('about-title').textContent = s.title;
           if (s.body) document.getElementById('about-body').innerHTML = markdownToHtml(s.body);
           naytaKuva('bandi-kuva', s.bandi_kuva);
           naytaKuva('keikka-kuva', s.keikka_kuva);
@@ -343,14 +344,14 @@
         const uutisetGrid = document.getElementById('uutiset-grid');
         if (uutisetGrid && data.uutiset?.length > 0) {
           uutisetGrid.innerHTML = data.uutiset.slice(0, 3).map(u => `
-            <a class="uutinen-card" href="uutiset.html#${u.slug}">
+            <a class="uutinen-card" href="uutiset.html#${esc(u.slug)}">
               <div class="uutinen-kuva">
-                ${u.image ? `<img src="${u.image}" alt="${u.title||''}" loading="lazy" decoding="async" />` : `<div class="uutinen-kuva-placeholder">♪</div>`}
+                ${u.image ? `<img src="${esc(u.image)}" alt="${esc(u.title)}" loading="lazy" decoding="async" />` : `<div class="uutinen-kuva-placeholder">♪</div>`}
               </div>
               <div class="uutinen-body">
                 <div class="uutinen-pvm">${formatDate(u.date)}</div>
-                <div class="uutinen-otsikko">${u.title||'Uutinen'}</div>
-                ${u.excerpt ? `<div class="uutinen-excerpt">${u.excerpt}</div>` : ''}
+                <div class="uutinen-otsikko">${esc(u.title||'Uutinen')}</div>
+                ${u.excerpt ? `<div class="uutinen-excerpt">${esc(u.excerpt)}</div>` : ''}
               </div>
             </a>`).join('');
           document.getElementById('uutiset-linkki').style.display = 'block';
@@ -376,10 +377,10 @@
                   <div class="month">${KUUKAUDET[d.getMonth()]}</div>
                 </div>
                 <div class="event-info">
-                  <h3>${k.title||''} – ${k.city||''}</h3>
-                  <p>${k.venue||''}${k.time?' &nbsp;·&nbsp; klo '+k.time:''}${k.info?' &nbsp;·&nbsp; '+k.info:''}</p>
+                  <h3>${esc(k.title)} – ${esc(k.city)}</h3>
+                  <p>${esc(k.venue)}${k.time?' &nbsp;·&nbsp; klo '+esc(k.time):''}${k.info?' &nbsp;·&nbsp; '+esc(k.info):''}</p>
                 </div>
-                <div class="event-tag">${k.type||''}</div>
+                <div class="event-tag">${esc(k.type)}</div>
               </div>`;
             }).join('') + '</div>';
           }
@@ -400,8 +401,8 @@
             });
             setlistGrid.innerHTML = Object.entries(genret).map(([genre, lista]) => `
               <div class="setlist-genre-block">
-                <h3>${genre}</h3>
-                <ul>${lista.map(k => `<li>${k.title} <span>${k.artist}</span></li>`).join('')}</ul>
+                <h3>${esc(genre)}</h3>
+                <ul>${lista.map(k => `<li>${esc(k.title)} <span>${esc(k.artist)}</span></li>`).join('')}</ul>
               </div>`).join('');
           }
         }
@@ -416,9 +417,9 @@
             palautteetGrid.innerHTML = julkiset.map(p => `
               <div class="palaute-card">
                 <div class="palaute-lainaus">"</div>
-                <p class="palaute-teksti">${p.palaute||''}</p>
-                <div class="palaute-nimi">${p.nimi||''}</div>
-                ${p.tilaisuus?`<div class="palaute-tilaisuus">${p.tilaisuus}</div>`:''}
+                <p class="palaute-teksti">${esc(p.palaute)}</p>
+                <div class="palaute-nimi">${esc(p.nimi)}</div>
+                ${p.tilaisuus?`<div class="palaute-tilaisuus">${esc(p.tilaisuus)}</div>`:''}
               </div>`).join('');
           }
         }
@@ -444,14 +445,14 @@
                 <div class="video-placeholder">
                   ${videoId ? `
                     <button class="video-kansi" data-video="${videoId}"
-                            aria-label="Toista video: ${otsikko}">
+                            aria-label="Toista video: ${esc(otsikko)}">
                       <img src="https://i.ytimg.com/vi/${videoId}/hqdefault.jpg"
                            alt="" loading="lazy" decoding="async" width="480" height="360" />
                       <span class="play-icon" aria-hidden="true">▶</span>
                     </button>`
                     : `<div class="play-icon">▶</div>`}
                 </div>
-                <div class="video-info"><h3>${otsikko}</h3><p>${v.description||''}</p></div>
+                <div class="video-info"><h3>${esc(otsikko)}</h3><p>${esc(v.description)}</p></div>
               </div>`;
             }).join('');
 

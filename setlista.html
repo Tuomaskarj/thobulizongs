@@ -32,6 +32,7 @@
   </main>
 
   <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     // Sisältö tulee yhdestä data.json-tiedostosta, jonka Netlify kokoaa
     // julkaisun yhteydessä (scripts/build.py).
     const DATA = '/data.json?v=' + Date.now();
@@ -86,9 +87,9 @@
       main.innerHTML = genret.map(genre => {
         const kappaleetGenressa = suodatettu.filter(k => k.genre === genre);
         return `
-          <div class="genre-section" data-genre="${GENRE_SLUG[genre] || genre}">
+          <div class="genre-section" data-genre="${esc(GENRE_SLUG[genre] || genre)}">
             <div class="genre-header">
-              <span class="genre-title">${genre}</span>
+              <span class="genre-title">${esc(genre)}</span>
               <span class="genre-count">${kappaleetGenressa.length} kappaletta</span>
             </div>
             <div class="song-list">
@@ -96,10 +97,10 @@
                 <div class="song-row">
                   <div class="song-num">${i + 1}</div>
                   <div class="song-info">
-                    <div class="title">${k.title || ''}</div>
-                    <div class="artist">${k.artist || ''}</div>
+                    <div class="title">${esc(k.title)}</div>
+                    <div class="artist">${esc(k.artist)}</div>
                   </div>
-                  <div class="song-year">${k.year || ''}</div>
+                  <div class="song-year">${esc(k.year)}</div>
                 </div>`).join('')}
             </div>
           </div>`;

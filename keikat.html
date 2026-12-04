@@ -65,7 +65,8 @@
     const KUUKAUDET = ['Tammi','Helmi','Maalis','Huhti','Touko','Kesä',
                        'Heinä','Elo','Syys','Loka','Marras','Joulu'];
 
-    function eventItemHTML(k, mennyt = false) {
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      function eventItemHTML(k, mennyt = false) {
       const d = parseDate(k.date);
       const day = String(d.getDate()).padStart(2, '0');
       const month = KUUKAUDET[d.getMonth()];
@@ -79,10 +80,10 @@
             ${mennyt && year !== thisYear ? `<div class="year">${year}</div>` : ''}
           </div>
           <div class="event-info">
-            <h3>${k.title || ''} – ${k.city || ''}</h3>
-            <p>${k.venue || ''}${k.time ? ' &nbsp;·&nbsp; klo ' + k.time : ''}${k.info ? ' &nbsp;·&nbsp; ' + k.info : ''}</p>
+            <h3>${esc(k.title)} – ${esc(k.city)}</h3>
+            <p>${esc(k.venue)}${k.time ? ' &nbsp;·&nbsp; klo ' + esc(k.time) : ''}${k.info ? ' &nbsp;·&nbsp; ' + esc(k.info) : ''}</p>
           </div>
-          <div class="event-tag">${k.type || ''}</div>
+          <div class="event-tag">${esc(k.type)}</div>
         </div>`;
     }
 
