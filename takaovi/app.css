@@ -1,3 +1,4 @@
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 900; font-display: swap; src: url('/fontit/playfair-display-latin-900-italic.woff2') format('woff2'); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 :root { color-scheme: dark; }
@@ -16,7 +17,15 @@ input, textarea { background: #1b1b1b; border: 1px solid #3a3a3a; border-radius:
 #chat { height: 100%; max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: .6rem;
   padding: max(.6rem, env(safe-area-inset-top)) .8rem max(.6rem, env(safe-area-inset-bottom)); }
 header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-header h1 { font-size: 1.15rem; }
+header { align-items: center; flex-wrap: wrap; row-gap: .2rem; }
+header .otsikko { display: contents; }
+header .logo { order: 1; white-space: nowrap; }
+header .napit { order: 2; }
+header h1 { order: 3; width: 100%; font-size: .8rem; font-weight: 500; color: #a8a8a8; }
+header .napit { display: flex; gap: .4rem; flex-shrink: 0; }
+.logo { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 900; letter-spacing: .03em; font-size: 1.4rem; line-height: 1.1; color: #fff; }
+#kirjautumislomake .logo { font-size: 2.6rem; line-height: 1; text-align: center; }
+#kirjautumislomake h1 { text-align: center; font-size: 1rem; font-weight: 500; color: #a8a8a8; margin-bottom: .6rem; }
 header button { font-size: .8rem; padding: .35rem .6rem; }
 #viestit { flex: 1; min-height: 6rem; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; }
 .viesti { max-width: 88%; padding: .6rem .85rem; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }

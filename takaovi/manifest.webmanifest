@@ -1,6 +1,6 @@
 {
-  "name": "Thö Bulizongs – Takaovi",
-  "short_name": "Takaovi",
+  "name": "Thö Bulizongs – Verkkosivujen muokkausnäkymä",
+  "short_name": "Bulizongs",
   "lang": "fi",
   "start_url": "/takaovi/",
   "scope": "/takaovi/",

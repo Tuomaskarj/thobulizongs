@@ -6,9 +6,9 @@
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#111111" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Takaovi" />
+  <meta name="apple-mobile-web-app-title" content="Bulizongs" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <title>Thö Bulizongs – Takaovi</title>
+  <title>Thö Bulizongs – Verkkosivujen muokkausnäkymä</title>
   <link rel="manifest" href="/takaovi/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/takaovi/icon-180.png" />
   <link rel="icon" href="/takaovi/icon-192.png" />
@@ -17,8 +17,8 @@
 <body>
   <main id="kirjautuminen" hidden>
     <form id="kirjautumislomake">
-      <h1>Takaovi</h1>
-      <p>Thö Bulizongsin sivujen päivitys</p>
+      <div class="logo"><span>Thö</span> <span>Bulizongs</span></div>
+      <h1>Verkkosivujen muokkausnäkymä</h1>
       <label for="salasana">Salasana</label>
       <input id="salasana" type="password" autocomplete="current-password" required />
       <button type="submit" class="paa">Kirjaudu</button>
@@ -28,10 +28,13 @@
 
   <main id="chat" hidden>
     <header>
-      <h1>Takaovi</h1>
-      <div>
-        <button type="button" id="uusi">Aloita alusta</button>
-        <button type="button" id="ulos">Kirjaudu ulos</button>
+      <div class="otsikko">
+        <div class="logo"><span>Thö</span> <span>Bulizongs</span></div>
+        <h1>Verkkosivujen muokkausnäkymä</h1>
+      </div>
+      <div class="napit">
+        <button type="button" id="uusi">Uusi keskustelu</button>
+        <button type="button" id="ulos">Ulos</button>
       </div>
     </header>
     <div id="viestit" aria-live="polite"></div>
