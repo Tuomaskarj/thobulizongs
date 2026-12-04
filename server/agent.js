@@ -66,7 +66,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         kohde: { type: 'string', enum: Object.keys(KUVAKOHTEET), description: Object.entries(KUVAKOHTEET).map(([k, v]) => `${k} = ${v}`).join(', ') },
-        kuva: { type: 'string', description: 'Liitetyn kuvan polku, esim. /kuvat/kuva-2026-12-04-abcd1234.jpg' },
+        kuva: { type: 'string', description: 'Liitetyn kuvan polku, esim. /kuvat/kuva-2026-12-04-abcd1234.jpg (kuva muunnetaan ja rajataan automaattisesti paikkaansa sopivaksi WebP-kuvaksi)' },
       },
       required: ['kohde', 'kuva'],
     },

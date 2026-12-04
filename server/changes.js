@@ -31,7 +31,7 @@ export async function lataaSisalto(snap) {
 
 export function sallitutKuvat(snap, liitteet) {
   const kuvat = new Set([...snap.files.keys()].filter((p) => p.startsWith('kuvat/')).map((p) => `/${p}`));
-  for (const nimi of liitteet) if (UUSI_KUVA.test(nimi)) kuvat.add(`/kuvat/${nimi}`);
+  for (const nimi of liitteet) if (UUSI_KUVA.test(nimi)) { kuvat.add(`/kuvat/${nimi}`); kuvat.add(`/kuvat/${nimi.replace(/\.jpg$/, '.webp')}`); }
   return kuvat;
 }
 

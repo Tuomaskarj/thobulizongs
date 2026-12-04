@@ -2,6 +2,7 @@ import { requireSession } from '../../server/auth.js';
 import { HttpError, json, handle, checkOrigin, readJson } from '../../server/http.js';
 import { snapshot, commit } from '../../server/github.js';
 import { lataaSisalto, sallitutKuvat, valmistele, tiedosto } from '../../server/changes.js';
+import { rajaaWebp, KUVAKOKO, kohteenKoko } from '../../server/kuva.js';
 import { UUSI_KUVA, TEKSTIT_POLKU, kirjoitaTekstit } from '../../server/content.js';
 
 const KUVA_MAX = 1_500_000;
@@ -27,7 +28,7 @@ export const POST = handle(async (request) => {
   const kuvat = sallitutKuvat(snap, [...liitteet.keys()]);
   const tiedostot = new Map();
   const otsikot = [];
-  const kaytetyt = new Set();
+  const kaytetyt = new Map();
   const tekstiMuutokset = [];
   for (const m of muutokset) {
     const valmis = valmistele(m, sisalto, snap, kuvat);
@@ -38,10 +39,10 @@ export const POST = handle(async (request) => {
     }
     if (valmis.toiminto === 'kuva') {
       const data = liitteet.get(valmis.kuva);
-      const path = `kuvat/${valmis.kohde}.jpg`;
+      const path = `kuvat/${valmis.kohde}.webp`;
       if (!data) throw new HttpError(400, 'Kuvaa ei löytynyt. Liitä kuva uudelleen.');
       if (tiedostot.has(path)) throw new HttpError(400, 'Samaa kuvaa vaihdetaan kahdesti.');
-      tiedostot.set(path, { path, base64: data });
+      tiedostot.set(path, { path, base64: (await rajaaWebp(data, kohteenKoko(valmis.kohde))).toString('base64') });
       otsikot.push(`kuva ${path}`);
       continue;
     }
@@ -50,7 +51,7 @@ export const POST = handle(async (request) => {
     tiedostot.set(f.path, f);
     if (valmis.uusi) snap.files.set(f.path, null); // seuraava samanniminen saa oman tunnisteen
     otsikot.push(`${valmis.toiminto === 'poista' ? 'poisto' : valmis.uusi ? 'lisäys' : 'muutos'} ${f.path}`);
-    if (valmis.toiminto === 'tallenna') for (const v of Object.values(valmis.kentat)) kaytetyt.add(v);
+    if (valmis.toiminto === 'tallenna') for (const [key, v] of Object.entries(valmis.kentat)) kaytetyt.set(v, KUVAKOKO[key] || [1600, 900]);
   }
   if (tekstiMuutokset.length) {
     const kentat = { ...sisalto.tekstitNykyiset };
@@ -61,8 +62,9 @@ export const POST = handle(async (request) => {
     tiedostot.set(TEKSTIT_POLKU, { path: TEKSTIT_POLKU, content: kirjoitaTekstit(kentat) });
   }
   for (const [nimi, base64] of liitteet) {
-    const path = `kuvat/${nimi}`;
-    if (kaytetyt.has(`/${path}`) && !snap.files.has(path)) tiedostot.set(path, { path, base64 });
+    const path = `kuvat/${nimi.replace(/\.jpg$/, '.webp')}`;
+    const koko = kaytetyt.get(`/${path}`);
+    if (koko && !snap.files.has(path)) tiedostot.set(path, { path, base64: (await rajaaWebp(base64, koko)).toString('base64') });
   }
 
   const sha = await commit(snap, [...tiedostot.values()], `Sisällön päivitys takaovesta\n\n${otsikot.join('\n')}`);

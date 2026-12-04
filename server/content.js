@@ -144,6 +144,7 @@ function arvo(maarittely, raw, kuvat) {
     throw virhe('anna YouTube-videon https-osoite.');
   }
   if (tyyppi === 'kuva' && !kuvat.has(v)) throw virhe('kuvaa ei löydy. Liitä kuva ensin.');
+  if (tyyppi === 'kuva') return v.replace(/^(\/kuvat\/kuva-[a-z0-9-]{6,40})\.jpg$/, '$1.webp');
   return v;
 }
 

@@ -51,3 +51,7 @@ Kopioi `api/`, `server/`, `takaovi/` ja `vercel.json`. Muokkaa sisältötyypit t
 ## Sivujen tekstit
 
 Kaikki sivujen kiinteät tekstit (otsikot, napit, Bändi-sivun historia, jäsenten nimet ja soittimet, alareuna) ovat muokattavissa takaovesta. Elementit on merkitty `data-teksti="avain"` -attribuutilla; HTML:n teksti on oletus ja muutokset tallentuvat tiedostoon `_tekstit/tekstit.md`, josta `build.py` vie ne `data.json`-tiedoston `tekstit`-osioon ja `tekstit.js` asettaa ne sivulle. Uuden muokattavan tekstin lisäys: lisää elementille `data-teksti` (pelkkää tekstiä sisältävä elementti). Rakennetta, uusia jäseniä tai osioita ei voi lisätä chatista.
+
+## Kuvat
+
+Asiakkaan lataamat kuvat pienennetään selaimessa JPEG:ksi (siirtoa varten), ja palvelin (`server/kuva.js`, sharp) muuntaa ne WebP:ksi ja rajaa täsmälleen paikkaansa sopiviksi (älykäs rajaus kasvojen/kohteen mukaan): uutisen kansikuva 1600×900, bändikuva 1200×900, keikkakuva 900×1200, jäsenkuvat 800×800. Kokoja muutetaan tiedostossa `server/kuva.js` ja ne vastaavat `styles.css`:n kuvasuhteita.
