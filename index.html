@@ -264,7 +264,7 @@
               <textarea id="f-lisatiedot" name="lisatiedot" placeholder="Kerro lisää tilaisuudesta, paikasta ja toiveista..."></textarea>
             </div>
             <button type="submit" class="btn-primary" style="align-self:flex-start;" data-teksti="etusivu_yhteys_nappi">Lähetä tarjouspyyntö</button>
-            <div id="form-msg" style="display:none;font-size:0.88rem;margin-top:0.8rem;"></div>
+            <div id="form-msg" role="status" aria-live="polite" style="display:none;font-size:1.2rem;font-weight:600;line-height:1.4;margin-top:1rem;padding:1rem 1.2rem;border-radius:8px;border:2px solid transparent;"></div>
           </form>
         </div>
         <div class="yhteydenotto-kuva">
@@ -494,17 +494,23 @@
           const res = await fetch('/api/keikkapyynto', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))), headers: { 'Content-Type': 'application/json' } });
           if (!res.ok) throw new Error((await res.json().catch(() => ({}))).virhe);
           msg.style.display = 'block';
-          msg.style.color = '#fff';
-          msg.textContent = 'Kiitos! Otamme yhteyttä pian.';
+          msg.style.color = '#14532d';
+          msg.style.background = '#e3f4e8';
+          msg.style.borderColor = '#2f8f4e';
+          msg.textContent = '✓ Kiitos! Pyyntösi on lähetetty. Otamme yhteyttä pian.';
+          msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
           form.reset();
           btn.textContent = alkuTeksti;
           btn.disabled = false;
         } catch(e) {
           msg.style.display = 'block';
-          msg.style.color = '#f88';
+          msg.style.color = '#8a1c1c';
+          msg.style.background = '#fdeaea';
+          msg.style.borderColor = '#c24040';
           msg.textContent = e.message && e.name === 'Error' ? e.message : 'Jokin meni pieleen. Kokeile uudelleen.';
           btn.textContent = alkuTeksti;
           btn.disabled = false;
+          msg.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       });
     }
