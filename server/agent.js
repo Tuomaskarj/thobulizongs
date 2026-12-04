@@ -102,9 +102,11 @@ const TOOLS = [
   },
 ];
 
-function ohje(sisalto, odottavat, kuvat, liitteet) {
+export function ohje(sisalto, odottavat, kuvat, liitteet) {
   const nyt = new Intl.DateTimeFormat('fi-FI', { timeZone: 'Europe/Helsinki', dateStyle: 'full' }).format(new Date());
-  const lista = [...sisalto.values()].map(({ kokoelma, id, kentat, body }) => ({
+  // Järjestys on aina sama, muuten välimuisti ei osu (tiedostot latautuvat rinnakkain eri järjestyksessä).
+  const jarjesta = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const lista = [...sisalto.values()].sort((a, b) => jarjesta(`${a.kokoelma}/${a.id}`, `${b.kokoelma}/${b.id}`)).map(({ kokoelma, id, kentat, body }) => ({
     kokoelma, id, kentat,
     ...(body ? { body: body.length > 300 ? `${body.slice(0, 300)}… (lue koko teksti työkalulla)` : body } : {}),
   }));
@@ -138,7 +140,7 @@ Sisältötyypit ja kentät:
 ${kuvaukset()}
 
 Sivujen tekstit (avain: nykyinen teksti):
-${[...(sisalto.tekstit?.values() || [])].map((t) => `${t.avain}: ${t.nykyinen || t.oletus}`).join('\n')}
+${[...(sisalto.tekstit?.values() || [])].sort((a, b) => jarjesta(a.avain, b.avain)).map((t) => `${t.avain}: ${t.nykyinen || t.oletus}`).join('\n')}
 
 Nykyinen sisältö:
 ${JSON.stringify(lista)}
