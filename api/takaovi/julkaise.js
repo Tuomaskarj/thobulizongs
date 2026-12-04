@@ -37,6 +37,13 @@ export const POST = handle(async (request) => {
       otsikot.push(`teksti ${valmis.avain}`);
       continue;
     }
+    if (valmis.toiminto === 'kuvapoisto') {
+      const path = `kuvat/${valmis.kohde}.webp`;
+      if (tiedostot.has(path)) throw new HttpError(400, 'Samaa kuvaa muutetaan kahdesti.');
+      tiedostot.set(path, { path, delete: true });
+      otsikot.push(`kuvan poisto ${path}`);
+      continue;
+    }
     if (valmis.toiminto === 'kuva') {
       const data = liitteet.get(valmis.kuva);
       const path = `kuvat/${valmis.kohde}.webp`;

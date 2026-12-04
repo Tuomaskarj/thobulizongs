@@ -43,6 +43,12 @@ export function valmistele(muutos, sisalto, snap, kuvat) {
     if (!t) throw new HttpError(400, 'Tuntematon teksti. Valitse teksti listasta.');
     return { toiminto: 'teksti', kokoelma: 'tekstit', id: t.avain, avain: t.avain, arvo: tarkistaTeksti(muutos.arvo ?? ''), uusi: false, kentat: {}, body: '' };
   }
+  if (muutos?.toiminto === 'kuvapoisto') {
+    const { kohde } = muutos;
+    if (typeof kohde !== 'string' || !Object.hasOwn(KUVAKOHTEET, kohde)) throw new HttpError(400, 'Tuntematon kuvan paikka.');
+    if (!snap.files.has(`kuvat/${kohde}.webp`)) throw new HttpError(400, 'Tässä paikassa ei ole kuvaa; sivulla näkyy jo paikkamerkki.');
+    return { toiminto: 'kuvapoisto', kokoelma: 'jasenkuvat', id: kohde, kohde, uusi: false, kentat: {}, body: '' };
+  }
   if (muutos?.toiminto === 'kuva') {
     const { kohde, kuva } = muutos;
     if (typeof kohde !== 'string' || !Object.hasOwn(KUVAKOHTEET, kohde)) throw new HttpError(400, 'Tuntematon kuvan paikka.');
@@ -86,6 +92,9 @@ export function tiedosto(m) {
 
 // Näytettävä kuvaus: mitkä kentät muuttuvat.
 export function esikatselu(m, sisalto) {
+  if (m.toiminto === 'kuvapoisto') {
+    return { otsikko: `Poistetaan kuva: ${KUVAKOHTEET[m.kohde]}`, rivit: [{ nimi: 'Kuva', ennen: `/kuvat/${m.kohde}.webp`, jalkeen: 'Poistetaan, sivulle jää paikkamerkki' }] };
+  }
   if (m.toiminto === 'teksti') {
     const t = sisalto.tekstit.get(m.avain);
     const sivu = SIVUNIMET[m.avain.split('_')[0]] || 'Sivu';
