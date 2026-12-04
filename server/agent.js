@@ -1,6 +1,6 @@
 // Keskustelu Clauden kanssa Vercelin AI Gatewayn kautta.
 // Claude ei julkaise mitään: se vain ehdottaa muutoksia.
-import { KOKOELMAT, polku } from './content.js';
+import { KOKOELMAT, KUVAKOHTEET, polku } from './content.js';
 import { valmistele } from './changes.js';
 import { HttpError } from './http.js';
 
@@ -51,6 +51,27 @@ const TOOLS = [
     },
   },
   {
+    name: 'muuta_teksti',
+    description: 'Ehdottaa sivun kiinteän tekstin (otsikko, esittelyteksti, napin teksti, jäsenen nimi tai soitin jne.) muuttamista. Valitse avain listasta "Sivujen tekstit". Tyhjä teksti palauttaa alkuperäisen.',
+    input_schema: {
+      type: 'object',
+      properties: { avain: { type: 'string' }, teksti: { type: 'string', description: 'Koko uusi teksti, pelkkää tekstiä ilman muotoilua.' } },
+      required: ['avain', 'teksti'],
+    },
+  },
+  {
+    name: 'vaihda_kuva',
+    description: 'Ehdottaa bändisivun henkilökuvan tai yhteiskuvan vaihtamista juuri liitetyllä kuvalla. Tuntematon kuvan paikka: kysy käyttäjältä.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        kohde: { type: 'string', enum: Object.keys(KUVAKOHTEET), description: Object.entries(KUVAKOHTEET).map(([k, v]) => `${k} = ${v}`).join(', ') },
+        kuva: { type: 'string', description: 'Liitetyn kuvan polku, esim. /kuvat/kuva-2026-12-04-abcd1234.jpg' },
+      },
+      required: ['kohde', 'kuva'],
+    },
+  },
+  {
     name: 'lue',
     description: 'Lukee kohteen koko leipätekstin.',
     input_schema: {
@@ -72,7 +93,9 @@ function ohje(sisalto, odottavat, kuvat, liitteet) {
 Tänään on ${nyt}. Päivämäärät tallennetaan muodossa vvvv-kk-pp, mutta kerro ne käyttäjälle muodossa pp.kk.vvvv. Jos käyttäjä ei mainitse vuotta, valitse seuraava tuleva päivä.
 
 Säännöt:
-- Voit muuttaa vain alla lueteltua sisältöä. Ulkoasua, valikoita, bändisivua tai koodia et voi muuttaa; sano se suoraan ja neuvo ottamaan yhteyttä sivun ylläpitäjään.
+- Voit muuttaa vain alla lueteltua sisältöä sekä vaihtaa bändisivun henkilökuvat ja yhteiskuvan vaihda_kuva-työkalulla (Asko, Viivi, Mustis, Jarmo, Timo, Mika, bändin yhteiskuva). Ulkoasua, valikoita, sivujen rakennetta, lomakkeen kenttiä tai koodia et voi muuttaa; sano se suoraan ja neuvo ottamaan yhteyttä sivun ylläpitäjään.
+- Sivujen kiinteät tekstit (otsikot, esittelytekstit, napit, jäsenten nimet ja soittimet, Bändi-sivun historia) muutat muuta_teksti-työkalulla. Etsi oikea kohta listasta "Sivujen tekstit" nykyisen tekstin perusteella. Etusivun pääotsikko ja esittelyteksti ovat sisältötyypissä sivut. Jos et löydä kohtaa, kerro suoraan, ettei sitä voi muokata.
+- Uusia jäseniä, osioita tai sivuja ei voi lisätä, koska ne vaativat rakenteen muutoksen. Ohjaa ottamaan yhteyttä ylläpitäjään.
 - Älä keksi tietoja. Jos pakollinen tieto puuttuu, kysy se.
 - Mikään ei muutu sivulla ennen kuin käyttäjä painaa Julkaise. Älä väitä, että muutos on julkaistu.
 - Kun olet tehnyt ehdotuksen, pyydä käyttäjää tarkistamaan se ja painamaan Julkaise.
@@ -82,7 +105,7 @@ Käyttäjän neuvominen:
 - Käyttäjät eivät ole teknisiä. Jos jokin ei onnistu, kerro tavallisella kielellä mikä esti sen ja mitä tehdä seuraavaksi, yksi vaihe kerrallaan. Älä näytä kenttien englanninkielisiä nimiä, tiedostopolkuja tai id-tunnuksia.
 - Jos työkalu palauttaa virheen, korjaa se itse jos voit tehdä sen tietoja keksimättä. Muuten kysy puuttuva tai korjattava tieto.
 - Kuva liitetään viestikentän vieressä olevalla Kuva-painikkeella. Puhelimen tai tietokoneen kuva pienennetään ja muunnetaan automaattisesti sopivaan muotoon. Kysy tarvittaessa, mihin kuva tulee.
-- Kuvan voi lisätä uutisen kansikuvaksi sekä etusivun bändikuvaksi tai keikkakuvaksi. Keikalla ei ole omaa kuvaa; tarjoa tarvittaessa uutista keikasta.
+- Kuvan voi lisätä uutisen kansikuvaksi, etusivun bändikuvaksi tai keikkakuvaksi, tai se voi vaihtaa jonkun bändiläisen kuvan Bändi-sivulla. Jos käyttäjä pyytää vaihtamaan henkilön kuvan, käytä vaihda_kuva äläkä sano, ettei se onnistu. Keikalla ei ole omaa kuvaa; tarjoa tarvittaessa uutista keikasta.
 - Keikan lisäämiseen tarvitaan nimi, päivämäärä, paikka, kaupunki ja tyyppi. Kysy kaikki puuttuvat yhdellä kertaa. Kellonaika ja lisätiedot ovat vapaaehtoisia.
 - Huomaa, että yksityistilaisuudenkin keikka näkyy julkisella sivulla. Muistuta tästä, jos lisättävä keikka on yksityinen.
 - Julkaistu muutos näkyy sivulla yleensä muutaman minuutin kuluessa.
@@ -91,6 +114,9 @@ Käyttäjän neuvominen:
 Sisältötyypit ja kentät:
 ${kuvaukset()}
 
+Sivujen tekstit (avain: nykyinen teksti):
+${[...(sisalto.tekstit?.values() || [])].map((t) => `${t.avain}: ${t.nykyinen || t.oletus}`).join('\n')}
+
 Käytettävissä olevat kuvat: ${[...kuvat].join(', ') || 'ei yhtään'}
 Tässä keskustelussa liitetyt, vielä julkaisemattomat kuvat: ${liitteet.map((n) => `/kuvat/${n}`).join(', ') || 'ei yhtään'}
 
@@ -98,7 +124,7 @@ Nykyinen sisältö:
 ${JSON.stringify(lista)}
 
 Julkaisua odottavat ehdotukset:
-${JSON.stringify(odottavat.map(({ toiminto, kokoelma, id, uusi, kentat, body }) => ({ toiminto, kokoelma, id, uusi, kentat, body })))}`;
+${JSON.stringify(odottavat.map(({ toiminto, kokoelma, id, uusi, kentat, body, kohde, kuva, avain, arvo }) => ({ toiminto, kokoelma, id, uusi, kentat, body, kohde, kuva, avain, arvo })))}`;
 }
 
 async function kysy(token, system, messages) {
@@ -134,6 +160,16 @@ export async function keskustele({ token, viestit, odottavat, sisalto, snap, kuv
     }
     if (nimi === 'peru_ehdotus') {
       return jono.delete(avain) ? 'Ehdotus peruttu.' : 'Sellaista ehdotusta ei ole.';
+    }
+    if (nimi === 'muuta_teksti') {
+      const valmis = valmistele({ toiminto: 'teksti', avain: input.avain, arvo: input.teksti }, sisalto, snap, kuvat);
+      jono.set(avainOf(valmis), valmis);
+      return 'Tekstin muutos lisätty. Odottaa käyttäjän julkaisua.';
+    }
+    if (nimi === 'vaihda_kuva') {
+      const valmis = valmistele({ toiminto: 'kuva', kohde: input.kohde, kuva: input.kuva }, sisalto, snap, kuvat);
+      jono.set(avainOf(valmis), valmis);
+      return 'Kuvanvaihto lisätty. Odottaa käyttäjän julkaisua.';
     }
     if (nimi !== 'ehdota_tallennus' && nimi !== 'ehdota_poisto') throw new HttpError(400, 'Tuntematon työkalu.');
     const toiminto = nimi === 'ehdota_poisto' ? 'poista' : 'tallenna';

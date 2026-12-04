@@ -47,3 +47,7 @@ Muokattavissa: keikat, uutiset, settilista, videot, palautteet sekä etusivun ot
 ## Uudelle asiakkaalle
 
 Kopioi `api/`, `server/`, `takaovi/` ja `vercel.json`. Muokkaa sisältötyypit tiedostoon `server/content.js` sekä bändin nimi tiedostoihin `server/agent.js`, `api/keikkapyynto.js` ja `takaovi/`. Tee oma Vercel-projekti, salasana, GitHub-token ja kulukatto.
+
+## Sivujen tekstit
+
+Kaikki sivujen kiinteät tekstit (otsikot, napit, Bändi-sivun historia, jäsenten nimet ja soittimet, alareuna) ovat muokattavissa takaovesta. Elementit on merkitty `data-teksti="avain"` -attribuutilla; HTML:n teksti on oletus ja muutokset tallentuvat tiedostoon `_tekstit/tekstit.md`, josta `build.py` vie ne `data.json`-tiedoston `tekstit`-osioon ja `tekstit.js` asettaa ne sivulle. Uuden muokattavan tekstin lisäys: lisää elementille `data-teksti` (pelkkää tekstiä sisältävä elementti). Rakennetta, uusia jäseniä tai osioita ei voi lisätä chatista.

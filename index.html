@@ -119,11 +119,11 @@
     <div class="hero-content">
       <h1 class="hero-logo">Thö</h1>
       <p class="hero-logo-sub">Bulizongs</p>
-      <p class="hero-tagline">Tanssittavaa musiikkia — juhliin ja kaikkiin illanistujaisiin</p>
+      <p class="hero-tagline" data-teksti="etusivu_hero_teksti">Tanssittavaa musiikkia — juhliin ja kaikkiin illanistujaisiin</p>
 
       <div class="hero-btns">
-        <a href="#yhteydenotto" class="btn-primary">Tilaa keikka</a>
-        <a href="#keikkakalenteri" class="btn-secondary">Tulevat keikat</a>
+        <a href="#yhteydenotto" class="btn-primary" data-teksti="etusivu_hero_nappi1">Tilaa keikka</a>
+        <a href="#keikkakalenteri" class="btn-secondary" data-teksti="etusivu_hero_nappi2">Tulevat keikat</a>
       </div>
     </div>
   </section>
@@ -156,33 +156,33 @@
 
   <section id="settilista-preview">
     <div class="container">
-      <h2 class="section-title">Settilista</h2>
+      <h2 class="section-title" data-teksti="etusivu_settilista_otsikko">Settilista</h2>
       <div class="section-divider"></div>
       <div class="setlist-preview-grid" id="setlist-preview-grid">
         <div class="uutiset-loading">Ladataan settilistaa...</div>
       </div>
       <p style="text-align:center;">
-        <a href="setlista.html" class="btn-primary">Katso koko settilista →</a>
+        <a href="setlista.html" class="btn-primary" data-teksti="etusivu_settilista_linkki">Katso koko settilista →</a>
       </p>
     </div>
   </section>
 
   <section id="keikkakalenteri" class="section-dark">
     <div class="container">
-      <h2 class="section-title">Tulevat keikat</h2>
+      <h2 class="section-title" data-teksti="etusivu_keikat_otsikko">Tulevat keikat</h2>
       <div class="section-divider"></div>
       <div class="events-list" id="events-list">
         <div style="text-align:center;padding:2rem;color:var(--grey-light);font-size:0.9rem;">Ladataan keikkoja...</div>
       </div>
       <p style="text-align:center;margin-top:1.5rem;">
-        <a href="keikat.html" style="color:rgba(255,255,255,0.5);font-size:0.85rem;text-decoration:none;letter-spacing:0.08em;border-bottom:1px solid rgba(255,255,255,0.2);padding-bottom:2px;">Katso kaikki keikat →</a>
+        <a href="keikat.html" style="color:rgba(255,255,255,0.5);font-size:0.85rem;text-decoration:none;letter-spacing:0.08em;border-bottom:1px solid rgba(255,255,255,0.2);padding-bottom:2px;" data-teksti="etusivu_keikat_linkki">Katso kaikki keikat →</a>
       </p>
     </div>
   </section>
 
   <section id="musiikki" class="section-dark">
     <div class="container">
-      <h2 class="section-title">Musiikkia & videoja</h2>
+      <h2 class="section-title" data-teksti="etusivu_musiikki_otsikko">Musiikkia & videoja</h2>
       <div class="section-divider"></div>
       <div class="music-grid" id="music-grid">
         <div class="video-card">
@@ -191,27 +191,27 @@
         </div>
       </div>
       <p style="margin-top:2rem;text-align:center;">
-        <a href="https://www.youtube.com/@thobulizongs" target="_blank" class="btn-primary">Katso kaikki videot YouTubessa →</a>
+        <a href="https://www.youtube.com/@thobulizongs" target="_blank" class="btn-primary" data-teksti="etusivu_musiikki_linkki">Katso kaikki videot YouTubessa →</a>
       </p>
     </div>
   </section>
 
   <section id="uutiset">
     <div class="container">
-      <h2 class="section-title">Uutiset</h2>
+      <h2 class="section-title" data-teksti="etusivu_uutiset_otsikko">Uutiset</h2>
       <div class="section-divider"></div>
       <div class="uutiset-grid" id="uutiset-grid">
         <div class="uutiset-loading">Ladataan uutisia...</div>
       </div>
       <p style="text-align:center;" id="uutiset-linkki" style="display:none;">
-        <a href="uutiset.html" class="btn-primary">Kaikki uutiset →</a>
+        <a href="uutiset.html" class="btn-primary" data-teksti="etusivu_uutiset_linkki">Kaikki uutiset →</a>
       </p>
     </div>
   </section>
 
   <section id="palautteet">
     <div class="container">
-      <h2 class="section-title">Meistä kerrottua</h2>
+      <h2 class="section-title" data-teksti="etusivu_palautteet_otsikko">Meistä kerrottua</h2>
       <div class="section-divider"></div>
       <div class="palautteet-grid" id="palautteet-grid">
         <div class="palautteet-loading">Ladataan palautteita...</div>
@@ -221,11 +221,11 @@
 
   <section id="yhteydenotto">
     <div class="container">
-      <h2 class="section-title">Tilaa keikka</h2>
+      <h2 class="section-title" data-teksti="etusivu_yhteys_otsikko">Tilaa keikka</h2>
       <div class="section-divider"></div>
       <div class="yhteydenotto-grid">
         <div class="yhteydenotto-form">
-          <p style="color:#555;margin-bottom:2rem;">Häät, syntymäpäivät, yritysjuhlat, pubillat — otamme kaiken. Lähetä tarjouspyyntö niin palaamme asiaan pikaisesti.</p>
+          <p style="color:#555;margin-bottom:2rem;" data-teksti="etusivu_yhteys_ingressi">Häät, syntymäpäivät, yritysjuhlat, pubillat — otamme kaiken. Lähetä tarjouspyyntö niin palaamme asiaan pikaisesti.</p>
           <form class="contact-form" name="tilaa-keikka" method="POST" action="/api/keikkapyynto" id="keikka-form">
             <p style="display:none;" aria-hidden="true"><input name="bot-field" tabindex="-1" aria-hidden="true" /></p>
             <div class="form-row">
@@ -263,7 +263,7 @@
               <label for="f-lisatiedot">Lisätietoja</label>
               <textarea id="f-lisatiedot" name="lisatiedot" placeholder="Kerro lisää tilaisuudesta, paikasta ja toiveista..."></textarea>
             </div>
-            <button type="submit" class="btn-primary" style="align-self:flex-start;">Lähetä tarjouspyyntö</button>
+            <button type="submit" class="btn-primary" style="align-self:flex-start;" data-teksti="etusivu_yhteys_nappi">Lähetä tarjouspyyntö</button>
             <div id="form-msg" style="display:none;font-size:0.88rem;margin-top:0.8rem;"></div>
           </form>
         </div>
@@ -486,6 +486,7 @@
         e.preventDefault();
         const msg = document.getElementById('form-msg');
         const btn = form.querySelector('button[type="submit"]');
+        const alkuTeksti = btn.textContent;
         btn.textContent = 'Lähetetään...';
         btn.disabled = true;
         try {
@@ -495,18 +496,19 @@
           msg.style.color = '#fff';
           msg.textContent = 'Kiitos! Otamme yhteyttä pian.';
           form.reset();
-          btn.textContent = 'Lähetä tarjouspyyntö';
+          btn.textContent = alkuTeksti;
           btn.disabled = false;
         } catch(e) {
           msg.style.display = 'block';
           msg.style.color = '#f88';
           msg.textContent = e.message && e.name === 'Error' ? e.message : 'Jokin meni pieleen. Kokeile uudelleen.';
-          btn.textContent = 'Lähetä tarjouspyyntö';
+          btn.textContent = alkuTeksti;
           btn.disabled = false;
         }
       });
     }
   </script>
   <script src="footer.js" defer></script>
+  <script src="tekstit.js" defer></script>
 </body>
 </html>

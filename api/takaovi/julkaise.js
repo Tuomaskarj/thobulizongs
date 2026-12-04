@@ -2,7 +2,7 @@ import { requireSession } from '../../server/auth.js';
 import { HttpError, json, handle, checkOrigin, readJson } from '../../server/http.js';
 import { snapshot, commit } from '../../server/github.js';
 import { lataaSisalto, sallitutKuvat, valmistele, tiedosto } from '../../server/changes.js';
-import { UUSI_KUVA } from '../../server/content.js';
+import { UUSI_KUVA, TEKSTIT_POLKU, kirjoitaTekstit } from '../../server/content.js';
 
 const KUVA_MAX = 1_500_000;
 
@@ -28,14 +28,37 @@ export const POST = handle(async (request) => {
   const tiedostot = new Map();
   const otsikot = [];
   const kaytetyt = new Set();
+  const tekstiMuutokset = [];
   for (const m of muutokset) {
     const valmis = valmistele(m, sisalto, snap, kuvat);
+    if (valmis.toiminto === 'teksti') {
+      tekstiMuutokset.push(valmis);
+      otsikot.push(`teksti ${valmis.avain}`);
+      continue;
+    }
+    if (valmis.toiminto === 'kuva') {
+      const data = liitteet.get(valmis.kuva);
+      const path = `kuvat/${valmis.kohde}.jpg`;
+      if (!data) throw new HttpError(400, 'Kuvaa ei löytynyt. Liitä kuva uudelleen.');
+      if (tiedostot.has(path)) throw new HttpError(400, 'Samaa kuvaa vaihdetaan kahdesti.');
+      tiedostot.set(path, { path, base64: data });
+      otsikot.push(`kuva ${path}`);
+      continue;
+    }
     const f = tiedosto(valmis);
     if (tiedostot.has(f.path)) throw new HttpError(400, 'Samaa kohdetta muutetaan kahdesti.');
     tiedostot.set(f.path, f);
     if (valmis.uusi) snap.files.set(f.path, null); // seuraava samanniminen saa oman tunnisteen
     otsikot.push(`${valmis.toiminto === 'poista' ? 'poisto' : valmis.uusi ? 'lisäys' : 'muutos'} ${f.path}`);
     if (valmis.toiminto === 'tallenna') for (const v of Object.values(valmis.kentat)) kaytetyt.add(v);
+  }
+  if (tekstiMuutokset.length) {
+    const kentat = { ...sisalto.tekstitNykyiset };
+    for (const t of tekstiMuutokset) {
+      if (t.arvo === '' || t.arvo === sisalto.tekstit.get(t.avain).oletus) delete kentat[t.avain];
+      else kentat[t.avain] = t.arvo;
+    }
+    tiedostot.set(TEKSTIT_POLKU, { path: TEKSTIT_POLKU, content: kirjoitaTekstit(kentat) });
   }
   for (const [nimi, base64] of liitteet) {
     const path = `kuvat/${nimi}`;

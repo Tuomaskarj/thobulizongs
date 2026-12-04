@@ -1,6 +1,6 @@
 // Julkaisua odottavat muutokset. Selain säilyttää niitä, joten ne tarkistetaan
 // uudelleen joka pyynnöllä.
-import { KOKOELMAT, UUSI_KUVA, kokoelma, polku, parse, tarkista, kirjoita, uusiTunniste } from './content.js';
+import { KOKOELMAT, KUVAKOHTEET, SIVUNIMET, TEKSTISIVUT, TEKSTIT_POLKU, UUSI_KUVA, tekstitHtmlista, tarkistaTeksti, kokoelma, polku, parse, tarkista, kirjoita, uusiTunniste } from './content.js';
 import { readFile } from './github.js';
 import { HttpError } from './http.js';
 
@@ -14,7 +14,18 @@ export async function lataaSisalto(snap) {
       jobs.push(readFile(sha).then((t) => kohteet.set(path, { kokoelma: avain, id: tiedosto.slice(0, -3), sha, ...parse(t) })));
     }
   }
+  const tekstit = new Map();
+  let nykyiset = {};
+  for (const p of TEKSTISIVUT) {
+    const sha = snap.files.get(p);
+    if (sha) jobs.push(readFile(sha).then((t) => { for (const x of tekstitHtmlista(t)) tekstit.set(x.avain, x); }));
+  }
+  const osha = snap.files.get(TEKSTIT_POLKU);
+  if (osha) jobs.push(readFile(osha).then((t) => { nykyiset = parse(t).kentat; }));
   await Promise.all(jobs);
+  for (const t of tekstit.values()) t.nykyinen = nykyiset[t.avain] ?? '';
+  kohteet.tekstit = tekstit;
+  kohteet.tekstitNykyiset = Object.fromEntries(Object.entries(nykyiset).filter(([k]) => tekstit.has(k)));
   return kohteet;
 }
 
@@ -27,6 +38,18 @@ export function sallitutKuvat(snap, liitteet) {
 // Yksi muutos: { toiminto: 'tallenna'|'poista', kokoelma, id?, kentat?, body? }
 // kentat kuvaa kohteen koko uuden tilan: puuttuva kenttä poistetaan.
 export function valmistele(muutos, sisalto, snap, kuvat) {
+  if (muutos?.toiminto === 'teksti') {
+    const t = typeof muutos.avain === 'string' ? sisalto.tekstit?.get(muutos.avain) : undefined;
+    if (!t) throw new HttpError(400, 'Tuntematon teksti. Valitse teksti listasta.');
+    return { toiminto: 'teksti', kokoelma: 'tekstit', id: t.avain, avain: t.avain, arvo: tarkistaTeksti(muutos.arvo ?? ''), uusi: false, kentat: {}, body: '' };
+  }
+  if (muutos?.toiminto === 'kuva') {
+    const { kohde, kuva } = muutos;
+    if (typeof kohde !== 'string' || !Object.hasOwn(KUVAKOHTEET, kohde)) throw new HttpError(400, 'Tuntematon kuvan paikka.');
+    const nimi = typeof kuva === 'string' ? kuva.replace(/^\/kuvat\//, '') : '';
+    if (!UUSI_KUVA.test(nimi) || !kuvat.has(`/kuvat/${nimi}`)) throw new HttpError(400, 'Kuvaa ei löydy. Liitä kuva ensin.');
+    return { toiminto: 'kuva', kokoelma: 'jasenkuvat', id: kohde, kohde, kuva: nimi, uusi: false, kentat: {}, body: '' };
+  }
   const { toiminto, kokoelma: avain } = muutos || {};
   const k = kokoelma(avain);
   if (toiminto !== 'tallenna' && toiminto !== 'poista') throw new HttpError(400, 'Tuntematon toiminto.');
@@ -63,6 +86,14 @@ export function tiedosto(m) {
 
 // Näytettävä kuvaus: mitkä kentät muuttuvat.
 export function esikatselu(m, sisalto) {
+  if (m.toiminto === 'teksti') {
+    const t = sisalto.tekstit.get(m.avain);
+    const sivu = SIVUNIMET[m.avain.split('_')[0]] || 'Sivu';
+    return { otsikko: `Muutetaan teksti: ${sivu}`, rivit: [{ nimi: 'Teksti', ennen: t.nykyinen || t.oletus, jalkeen: m.arvo || t.oletus }] };
+  }
+  if (m.toiminto === 'kuva') {
+    return { otsikko: `Vaihdetaan kuva: ${KUVAKOHTEET[m.kohde]}`, rivit: [{ nimi: 'Uusi kuva', ennen: '', jalkeen: `/kuvat/${m.kuva}` }] };
+  }
   const k = KOKOELMAT[m.kokoelma];
   const vanha = m.uusi ? null : sisalto.get(polku(m.kokoelma, m.id));
   const rivit = [];

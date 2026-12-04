@@ -162,9 +162,13 @@ def build_data():
     sisalto_path = os.path.join(ROOT, "_sisalto", "etusivu.md")
     sisalto = read_md(sisalto_path) if os.path.exists(sisalto_path) else {}
 
+    tekstit_path = os.path.join(ROOT, "_tekstit", "tekstit.md")
+    tekstit = read_md(tekstit_path) if os.path.exists(tekstit_path) else {}
+
     data = {
         "generoitu": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sisalto": sisalto,
+        "tekstit": tekstit,
         "uutiset": uutiset,
         "keikat": keikat,
         "settilista": settilista,

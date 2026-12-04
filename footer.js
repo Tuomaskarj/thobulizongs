@@ -7,7 +7,7 @@
   const html = `
     <footer>
       <div class="footer-logo">Thö Bulizongs</div>
-      <p class="footer-tagline">Tanssittavaa musiikkia · Seinäjoki</p>
+      <p class="footer-tagline" data-teksti="yleinen_alatunniste">Tanssittavaa musiikkia · Seinäjoki</p>
       <div class="footer-links">
         <a href="index.html">Etusivu</a>
         <a href="bandi.html">Bändi</a>

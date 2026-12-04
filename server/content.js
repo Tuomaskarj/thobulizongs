@@ -63,6 +63,18 @@ export const KOKOELMAT = {
   },
 };
 
+// Kuvat, joiden tiedosto korvataan samalla nimellä (bandi.html käyttää näitä).
+export const KUVAKOHTEET = {
+  asko: 'Asko Ristimäki', viivi: 'Viivi', mustis: 'Mustis', jarmo: 'Jarmo Haukilahti',
+  timo: 'Timo Ristimäki', mika: 'Mika', bandi: 'Bändin yhteiskuva (Bändi-sivu)',
+};
+
+// Sivujen tekstit: elementit, joilla on data-teksti="avain", ovat muokattavia.
+// HTML:n teksti on oletus; korvaukset tallennetaan tiedostoon TEKSTIT_POLKU.
+export const TEKSTISIVUT = ['index.html', 'bandi.html', 'keikat.html', 'setlista.html', 'uutiset.html', 'footer.js'];
+export const TEKSTIT_POLKU = '_tekstit/tekstit.md';
+export const SIVUNIMET = { etusivu: 'Etusivu', bandi: 'Bändi-sivu', keikat: 'Keikat-sivu', setlista: 'Settilista-sivu', uutiset: 'Uutiset-sivu', yleinen: 'Sivun alareuna' };
+
 export const UUSI_KUVA = /^kuva-[a-z0-9-]{6,40}\.jpg$/;
 const TUNNISTE = /^[^/\\\0]{1,200}$/;
 
@@ -185,4 +197,26 @@ export function uusiTunniste(avain, kentat, olemassa) {
   let tunniste = alku;
   for (let i = 2; olemassa.has(polku(avain, tunniste)); i++) tunniste = `${alku}-${i}`;
   return tunniste;
+}
+
+const ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };
+export function tekstitHtmlista(html) {
+  const out = [];
+  for (const m of html.matchAll(/<(\w+)\b[^>]*\sdata-teksti="([a-z0-9_]{1,60})"[^>]*>([^<]*)<\/\1>/g)) {
+    out.push({ avain: m[2], oletus: m[3].replace(/&(?:amp|lt|gt|quot|#39|nbsp);/g, (x) => ENT[x]).replace(/\s+/g, ' ').trim() });
+  }
+  return out;
+}
+
+export function tarkistaTeksti(arvo) {
+  if (typeof arvo !== 'string') throw new HttpError(400, 'Teksti puuttuu.');
+  const v = siisti(arvo.replace(/\s+/g, ' ')).trim();
+  if (v.length > 1500) throw new HttpError(400, 'Teksti on liian pitkä.');
+  return v;
+}
+
+export function kirjoitaTekstit(kentat) {
+  const rivit = Object.entries(kentat).sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([k, v]) => `${k}: "${String(v).replace(/\\/g, '/').replace(/"/g, '”')}"`);
+  return `---\n${rivit.join('\n')}\n---\n`;
 }

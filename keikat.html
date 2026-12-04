@@ -14,13 +14,13 @@
 
 
   <div class="page-header">
-    <p>Missä soitamme</p>
-    <h1>Keikkakalenteri</h1>
+    <p data-teksti="keikat_ylatunniste">Missä soitamme</p>
+    <h1 data-teksti="keikat_otsikko">Keikkakalenteri</h1>
   </div>
 
   <div class="tab-bar">
-    <button class="tab-btn active" onclick="vaihtoTab('tulevat', this)">Tulevat keikat</button>
-    <button class="tab-btn" onclick="vaihtoTab('menneet', this)">Menneet keikat</button>
+    <button class="tab-btn active" onclick="vaihtoTab('tulevat', this)" data-teksti="keikat_valilehti_tulevat">Tulevat keikat</button>
+    <button class="tab-btn" onclick="vaihtoTab('menneet', this)" data-teksti="keikat_valilehti_menneet">Menneet keikat</button>
   </div>
 
   <!-- TULEVAT -->
@@ -146,5 +146,6 @@
   </script>
 
   <script src="footer.js" defer></script>
+  <script src="tekstit.js" defer></script>
 </body>
 </html>
