@@ -150,11 +150,23 @@ Julkaisua odottavat ehdotukset:
 ${JSON.stringify(odottavat.map(({ toiminto, kokoelma, id, uusi, kentat, body, kohde, kuva, avain, arvo }) => ({ toiminto, kokoelma, id, uusi, kentat, body, kohde, kuva, avain, arvo })))}`;
 }
 
+// Merkitsee viimeisen viestin välimuistipisteeksi, jolloin työkalukierrosten toistuva alku ei laskutu täydellä hinnalla.
+function valimuistiin(messages) {
+  const kopio = messages.slice();
+  const viimeinen = kopio.at(-1);
+  if (!viimeinen) return kopio;
+  const sisalto = typeof viimeinen.content === 'string' ? [{ type: 'text', text: viimeinen.content }] : viimeinen.content.slice();
+  if (!sisalto.length) return kopio;
+  sisalto[sisalto.length - 1] = { ...sisalto[sisalto.length - 1], cache_control: { type: 'ephemeral' } };
+  kopio[kopio.length - 1] = { ...viimeinen, content: sisalto };
+  return kopio;
+}
+
 async function kysy(token, system, messages) {
   const res = await fetch('https://ai-gateway.vercel.sh/v1/messages', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MALLI(), max_tokens: 8000, system, messages, tools: TOOLS }),
+    body: JSON.stringify({ model: MALLI(), max_tokens: 8000, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }], messages: valimuistiin(messages), tools: TOOLS }),
   });
   if (!res.ok) {
     console.error('AI Gateway', res.status, await res.text());
