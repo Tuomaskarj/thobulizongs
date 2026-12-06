@@ -39,6 +39,16 @@ export const POST = handle(async (request) => {
     ['Toivottu päivämäärä', paivamaara.split('-').reverse().join('/')], // pp/kk/vvvv
     ['Lisätietoja', lisatiedot],
   ];
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const alku = 'Sivuston keikkapyyntölomakkeelta saapui uusi yhteydenotto. Vastaa tähän viestiin, niin vastaus menee suoraan lähettäjälle.';
+  const text = `${alku}\n\n` + kentat.map(([otsikko, arvo]) => `${otsikko}:\n${arvo || '–'}`).join('\n\n') + '\n\n--\nThö Bulizongs, bulizongs.fi';
+  const html =
+    '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222">' +
+    `<p>${esc(alku)}</p>` +
+    '<table cellpadding="6" cellspacing="0" style="border-collapse:collapse">' +
+    kentat.map(([otsikko, arvo]) => `<tr><td style="vertical-align:top;color:#666">${esc(otsikko)}</td><td style="white-space:pre-wrap">${esc(arvo || '–')}</td></tr>`).join('') +
+    '</table><p style="color:#888;font-size:13px">Thö Bulizongs · bulizongs.fi</p></div>';
+  const otsikko = `Keikkapyyntö: ${nimi}${tyyppi ? ` (${tyyppi})` : ''}`.slice(0, 120);
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -46,8 +56,9 @@ export const POST = handle(async (request) => {
       from: LOMAKE_LAHETTAJA || 'bulizongs.fi <onboarding@resend.dev>',
       to: LOMAKE_VASTAANOTTAJA.split(',').map((s) => s.trim()),
       reply_to: sahkoposti,
-      subject: 'Uusi keikkapyyntö!',
-      text: kentat.map(([otsikko, arvo]) => `${otsikko}:\n${arvo || '–'}`).join('\n\n'),
+      subject: otsikko,
+      text,
+      html,
     }),
   });
   if (!res.ok) {
